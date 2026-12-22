@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Stash</title>
+<meta name="description" content="Find a knitting pattern that fits the yarn you have.">
+<style>
+:root{--bg:#faf6f1;--card:#fff;--ink:#2b2523;--muted:#6f6560;--line:#e6ddd3;--accent:#9c3d54;--accent-ink:#fff;--ok:#2f7a4f;--okbg:#e3f2e8;--some:#946200;--somebg:#fbefd0;--no:#8a8079;--nobg:#eee8e2;--chip:#f1e9e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1918;--card:#292321;--ink:#f1e9e3;--muted:#b3a79f;--line:#3d3430;--accent:#e08a9f;--accent-ink:#2a1218;--ok:#7fd0a0;--okbg:#1f3a2a;--some:#f0c566;--somebg:#40320f;--no:#a99d95;--nobg:#332c29;--chip:#362e2b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Iowan Old Style",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+header{padding:32px 0 12px}
+h1{margin:0;font-size:2rem;letter-spacing:.01em}
+header p{margin:4px 0 0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;font-family:system-ui,sans-serif}
+.panel h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:16px 28px}
+.col{flex:1 1 260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.amount{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=search]{font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:130px}
+input[type=search]{width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--chip);color:var(--ink);padding:8px 12px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.hint{color:var(--muted);font-size:.85rem;margin:6px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;font-family:system-ui,sans-serif;color:var(--muted);font-size:.9rem;margin:8px 0}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.dim{opacity:.7}
+.card h3{margin:0;font-size:1.25rem;line-height:1.25}
+.by{color:var(--muted);font-size:.92rem;font-style:italic;font-family:system-ui,sans-serif}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-family:system-ui,sans-serif}
+.tag{font-size:.75rem;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.tag.w{color:var(--ink)}
+.badge{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;font-family:system-ui,sans-serif;align-self:flex-start}
+.b-all{background:var(--okbg);color:var(--ok)}.b-some{background:var(--somebg);color:var(--some)}.b-no{background:var(--nobg);color:var(--no)}
+.sum{margin:0}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:.9rem;font-family:system-ui,sans-serif}
+dt{color:var(--muted)}dd{margin:0}
+.yarns{font-family:system-ui,sans-serif;font-size:.9rem;border-top:1px solid var(--line);padding-top:8px}
+.opt{font-weight:600;margin:6px 0 2px;font-size:.82rem;color:var(--muted)}
+.y{padding:4px 0}.y.hit{background:var(--okbg);margin:0 -8px;padding:4px 8px;border-radius:6px}
+.y .amt{font-weight:600}.y small{color:var(--muted);display:block}
+details summary{cursor:pointer;color:var(--accent);font-family:system-ui,sans-serif;font-size:.9rem}
+.pdf{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 0;font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>🧶 Pattern Stash</h1><p>Pick the yarn you have and see what you can make.</p></header>
+
+<section class="panel" aria-label="Filters">
+  <div class="row">
+    <div class="col">
+      <h2>Yarn weight</h2>
+      <div class="chips" id="weights"></div>
+      <p class="hint">Pick one or more. Leave empty to see everything.</p>
+    </div>
+    <div class="col">
+      <h2>How much do you have?</h2>
+      <div class="amount">
+        <input type="number" id="amt" min="0" step="10" inputmode="numeric" placeholder="e.g. 800" aria-label="Amount of yarn">
+        <span class="seg" role="group" aria-label="Unit">
+          <button id="u-yd" aria-pressed="true">yards</button><button id="u-m" aria-pressed="false">meters</button>
+        </span>
+      </div>
+      <p class="hint">Total across all your skeins of that yarn. Held-double and multi-color patterns list each yarn separately.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="col"><h2>Type</h2><div class="chips" id="types"></div></div>
+    <div class="col"><h2>Search</h2><input type="search" id="q" placeholder="Name, designer, brand…" aria-label="Search"></div>
+  </div>
+</section>
+
+<div class="bar"><span id="count"></span><button class="link" id="reset">Clear filters</button></div>
+<div class="grid" id="results"></div>
+<div id="none" class="empty" hidden>No patterns match. Try a different weight or less yardage.</div>
+
+<h2 id="shorth" style="font-family:system-ui,sans-serif;font-size:1rem;color:var(--muted);margin:28px 0 8px" hidden>Close – you'd need a bit more yarn</h2>
+<div class="grid" id="short"></div>
+</div>
+<script src="data.js"></script>
+<script>
+const WEIGHTS=["Lace","Fingering","Sport","DK","Worsted","Bulky","Super bulky"];
+const P=window.PATTERNS;
+const S={weights:new Set(),types:new Set(),unit:"yd",amt:"",q:""};
+const $=id=>document.getElementById(id);
+try{const s=JSON.parse(localStorage.getItem("stash")||"{}");if(s.weights)S.weights=new Set(s.weights);if(s.unit)S.unit=s.unit;if(s.amt)S.amt=s.amt}catch(e){}
+const save=()=>{try{localStorage.setItem("stash",JSON.stringify({weights:[...S.weights],unit:S.unit,amt:S.amt}))}catch(e){}};
+const fmt=n=>Math.round(n).toLocaleString();
+const disp=yd=>S.unit==="yd"?fmt(yd)+" yd":fmt(yd*0.9144)+" m";
+const range=(a,b)=>a===b?disp(a):disp(a)+" – "+disp(b);
+const avail=()=>{const n=parseFloat(S.amt);if(!(n>0))return null;return S.unit==="yd"?n:n/0.9144};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function evalP(p){
+  const a=avail(),hits=new Set();let best=null,short=null;
+  p.options.forEach((o,oi)=>o.yarns.forEach((y,yi)=>{
+    if(S.weights.size&&!S.weights.has(y.weight))return;
+    const key=oi+"-"+yi;hits.add(key);
+    if(a==null){best=best||"any";return}
+    const st=a>=y.max?"all":a>=y.min?"some":"no";
+    const rank={all:3,some:2,no:1,any:0};
+    if(!best||rank[st]>rank[best])best=st;
+    if(st==="no"){short=short==null?y.min-a:Math.min(short,y.min-a)}
+  }));
+  if(!hits.size)return null;
+  return{best,hits,short};
+}
+
+function card(p,r){
+  const b=r.best==="all"?'<span class="badge b-all">✓ Enough for every size</span>':
+    r.best==="some"?'<span class="badge b-some">Enough for the smaller sizes</span>':
+    r.best==="no"?`<span class="badge b-no">Need ≈ ${disp(r.short)} more</span>`:"";
+  const weights=[...new Set(p.options.flatMap(o=>o.yarns.map(y=>y.weight)))];
+  const yarns=p.options.map((o,oi)=>(o.label?`<div class="opt">${esc(o.label)}</div>`:"")+
+    o.yarns.map((y,yi)=>`<div class="y${r.hits.has(oi+"-"+yi)&&(S.weights.size||avail()!=null)?" hit":""}"><span class="amt">${esc(y.role)}: ${esc(y.weight)} · ${range(y.min,y.max)}</span><small>${esc(y.desc)}</small></div>`).join("")).join("");
+  const rows=[["Sizes",p.sizes],["Gauge",p.gauge],["Needles",p.needles],["Construction",p.construction]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  return `<article class="card${r.best==="no"?" dim":""}">
+    <h3>${esc(p.name)}</h3><div class="by">${esc(p.designer)}</div>
+    <div class="tags"><span class="tag">${esc(p.type)}</span>${p.level?`<span class="tag">${esc(p.level)}</span>`:""}${weights.map(w=>`<span class="tag w">${w}</span>`).join("")}${p.held?'<span class="tag">held double</span>':""}</div>
+    ${b}<p class="sum">${esc(p.summary)}</p><dl>${rows}</dl>
+    <div class="yarns"><strong>Yarn needed</strong> <span class="hint">(smallest – largest size)</span>${yarns}</div>
+    <div class="pdf">PDF: ${esc(p.file)}</div></article>`;
+}
+
+function render(){
+  const q=S.q.toLowerCase();
+  const items=[];
+  P.forEach(p=>{
+    if(S.types.size&&!S.types.has(p.type))return;
+    if(q&&!(JSON.stringify(p).toLowerCase().includes(q)))return;
+    const r=evalP(p);if(r)items.push([p,r]);
+  });
+  const rank={all:0,some:1,any:2,no:3};
+  items.sort((x,y)=>rank[x[1].best]-rank[y[1].best]||x[0].name.localeCompare(y[0].name));
+  const ok=items.filter(i=>i[1].best!=="no"),no=items.filter(i=>i[1].best==="no");
+  $("results").innerHTML=ok.map(i=>card(...i)).join("");
+  $("short").innerHTML=no.map(i=>card(...i)).join("");
+  $("shorth").hidden=!no.length;
+  $("none").hidden=ok.length>0||no.length>0;
+  $("count").textContent=`${ok.length} pattern${ok.length===1?"":"s"} you can make` + (no.length?` · ${no.length} need more yarn`:"");
+}
+
+function chips(el,list,set,after){
+  $(el).innerHTML=list.map(v=>`<button class="chip" aria-pressed="${set.has(v)}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+  $(el).onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);b.setAttribute("aria-pressed",set.has(v));save();render()};
+}
+const usedW=WEIGHTS.filter(w=>P.some(p=>p.options.some(o=>o.yarns.some(y=>y.weight===w))));
+chips("weights",usedW,S.weights);
+chips("types",[...new Set(P.map(p=>p.type))].sort(),S.types);
+$("amt").value=S.amt;
+function unit(u){S.unit=u;$("u-yd").setAttribute("aria-pressed",u==="yd");$("u-m").setAttribute("aria-pressed",u==="m");save();render()}
+$("u-yd").onclick=()=>unit("yd");$("u-m").onclick=()=>unit("m");
+$("amt").oninput=e=>{S.amt=e.target.value;save();render()};
+$("q").oninput=e=>{S.q=e.target.value;render()};
+$("reset").onclick=()=>{S.weights.clear();S.types.clear();S.amt="";S.q="";$("amt").value="";$("q").value="";chips("weights",usedW,S.weights);chips("types",[...new Set(P.map(p=>p.type))].sort(),S.types);save();render()};
+unit(S.unit);
+</script>
+</body>
+</html>
