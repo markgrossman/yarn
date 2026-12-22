@@ -112,9 +112,9 @@ window.PATTERNS = [
      {role:"Contrast 1", weight:"Lace", min:919, max:1608, desc:"Kid Seta by Gepard Garn (100–175 g, 210 m/25 g)"},
      {role:"Contrast 2", weight:"Lace", min:919, max:1608, desc:"Kid Seta by Gepard Garn (100–175 g)"}] } ] },
 
-{ id:"bumhugger-bolero", name:"The Bumhugger Bolero", designer:"Knitatude", type:"Cardigan", level:"Advanced beginner", file:"The Bumhugger Bolero.pdf",
-  summary:"Oversized chunky bolero/shrug knit flat and joined with a three-needle bind-off.",
+{ id:"top-gun-bomber", name:"Top Gun Bomber", designer:"Knitatude", type:"Cardigan", level:"Advanced beginner", file:"The Bumhugger Bolero.pdf",
+  summary:"Oversized chunky bomber-style cardigan knit flat and joined with a three-needle bind-off.",
   sizes:"S, M/L, XL/2XL/3XL (bust 32–46 in)", gauge:"11 sts × 13 rows = 4 in, stockinette, US 15", needles:"US 15 (10 mm) 32 in circular + DPNs; US 8 DPNs",
   construction:"Flat, three-needle bind-off", options:[
-  { label:"", yarns:[{role:"Yarn", weight:"Worsted", min:655, max:1048, desc:"Lion Brand Chainette (5–7 balls) or category 4 worsted held to gauge"}] } ] }
+  { label:"", yarns:[{role:"Yarn", weight:"Worsted", min:655, max:1048, desc:"Lion Brand Chainette (5–7 balls) or other category 4 worsted"}] } ] }
 ];
